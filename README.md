@@ -2,12 +2,16 @@
 
 Pure Vanilla HTML5, CSS3, and ES6+ JavaScript biometric-style keystroke dynamics authenticator built for **Script Wars (20 Dec 2026)** — **Task 01 (Easy, 100 pts)**.
 
-![CadenceLock Demo](screenshot.png)
+![CadenceLock Light Mode Demo](screenshot.png)
+
+### Dark Flashlight Mode (Cursor Spotlight)
+
+![CadenceLock Dark Flashlight Mode](screenshot-dark.png)
 
 ## Live Demo & Repository
 
 - **Repository:** https://github.com/ayush-mg/cadence-lock
-- **Live Demo (Vercel):** _TBD after Vercel deployment_
+- **Live Demo (Vercel):** https://cadence-lock-steel.vercel.app/
 
 ## Features
 
