@@ -352,6 +352,7 @@ card.style.transform="perspective(900px) rotateX(0deg) rotateY(0deg)";
 flashtoggle.addEventListener("click",()=>{
 const on=document.body.classList.toggle("flashlight");
 flashtoggle.setAttribute("aria-pressed",String(on));
+flashtoggle.textContent=on?"☀ Light":"🌙 Dark";
 });
 tabenroll.addEventListener("click",()=>switchmode("enroll"));
 tabunlock.addEventListener("click",()=>switchmode("unlock"));
