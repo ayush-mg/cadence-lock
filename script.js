@@ -5,7 +5,9 @@ const historykey="cadencelockhistory";
 const rootel=document.documentElement;
 const ripplecanvas=document.getElementById("ripplecanvas");
 const rctx=ripplecanvas.getContext("2d");
-const verdictcard=document.getElementById("verdictcard");
+const followtext=document.getElementById("followtext");
+const flashtoggle=document.getElementById("flashtoggle");
+const tiltcards=document.querySelectorAll(".tiltcard");
 const tabenroll=document.getElementById("tabenroll");
 const tabunlock=document.getElementById("tabunlock");
 const modetoggle=document.getElementById("modetoggle");
@@ -49,6 +51,11 @@ let lastactual=null;
 let lasttextmatch=false;
 let ripples=[];
 let animrunning=false;
+let targetx=-200;
+let targety=-200;
+let curx=-200;
+let cury=-200;
+let followloopon=false;
 let profile=loadjson(profilekey,null);
 let history=loadjson(historykey,[]);
 function resizecanvas(){
@@ -56,7 +63,8 @@ ripplecanvas.width=window.innerWidth;
 ripplecanvas.height=window.innerHeight;
 }
 function spawnripple(x,y,color){
-ripples.push({x,y,r:6,maxr:95,alpha:0.28,color});
+ripples.push({x,y,r:6,maxr:130,alpha:0.55,color});
+ripples.push({x,y,r:2,maxr:90,alpha:0.35,color});
 if(!animrunning){
 animrunning=true;
 requestAnimationFrame(drawripples);
@@ -64,15 +72,15 @@ requestAnimationFrame(drawripples);
 }
 function spawnkeyripple(inputel,color){
 const rect=inputel.getBoundingClientRect();
-const offset=(Math.random()-0.5)*Math.min(180,rect.width*0.6);
+const offset=(Math.random()-0.5)*Math.min(200,rect.width*0.65);
 spawnripple(rect.left+rect.width*0.5+offset,rect.top+rect.height*0.5,color);
 }
 function drawripples(){
 rctx.clearRect(0,0,ripplecanvas.width,ripplecanvas.height);
 for(let i=ripples.length-1;i>=0;i--){
 const rp=ripples[i];
-rp.r+=2.2;
-rp.alpha*=0.955;
+rp.r+=2.6;
+rp.alpha*=0.95;
 if(rp.alpha<0.01||rp.r>rp.maxr){
 ripples.splice(i,1);
 continue;
@@ -81,7 +89,7 @@ rctx.beginPath();
 rctx.arc(rp.x,rp.y,rp.r,0,Math.PI*2);
 rctx.strokeStyle=rp.color;
 rctx.globalAlpha=rp.alpha;
-rctx.lineWidth=1.2;
+rctx.lineWidth=1.8;
 rctx.stroke();
 }
 rctx.globalAlpha=1;
@@ -89,6 +97,16 @@ if(ripples.length>0){
 requestAnimationFrame(drawripples);
 }else{
 animrunning=false;
+}
+}
+function updatefollow(){
+curx+=(targetx-curx)*0.16;
+cury+=(targety-cury)*0.16;
+followtext.style.transform="translate3d("+Math.round(curx)+"px,"+Math.round(cury)+"px,0)";
+if(Math.abs(targetx-curx)>0.4||Math.abs(targety-cury)>0.4){
+requestAnimationFrame(updatefollow);
+}else{
+followloopon=false;
 }
 }
 function loadjson(key,fallback){
@@ -151,6 +169,7 @@ keysel.textContent=timestamps.length+" keys";
 if(timestamps.length>=2){
 const delta=Math.round(timestamps[timestamps.length-1]-timestamps[timestamps.length-2]);
 deltael.textContent="Δ "+delta+" ms";
+followtext.textContent="CADENCE // Δ "+delta+" ms";
 }else{
 deltael.textContent="Δ -- ms";
 }
@@ -168,7 +187,7 @@ if(e.ctrlKey||e.metaKey||e.altKey)return;
 if(e.key.length!==1)return;
 timestamps.push(performance.now());
 updatetelemetry(timestamps,keysel,deltael);
-spawnkeyripple(inputel,"#d1492a");
+spawnkeyripple(inputel,document.body.classList.contains("flashlight")?"#e09f3e":"#d1492a");
 }
 function synconinput(e,timestamps,inputel,keysel,deltael,alertel){
 if(e.inputType&&(e.inputType.indexOf("Paste")!==-1||e.inputType.indexOf("Drop")!==-1)){
@@ -205,6 +224,7 @@ scorenum.textContent=score===null?"--%":score+"%";
 verdictbadge.textContent=label;
 meterfill.style.height=(score===null?0:score)+"%";
 avgdevchip.textContent="Avg Δ "+(avgdev===null?"--":avgdev)+" ms";
+followtext.textContent=score===null?"CADENCE // STANDBY":label.toUpperCase()+" · "+score+"%";
 }
 function rendercadence(expected,actual,tolerance){
 if(!expected||!expected.length||!profile){
@@ -298,17 +318,40 @@ else strictnesslabel.textContent="Forgiving";
 if(profile&&lastactual&&lasttextmatch){
 const res=scoreattempt(profile.intervals,lastactual,tol,normalizedmode);
 const granted=res.score>=50;
-setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.12)":"rgba(209,73,42,0.11)",res.avgdev);
+setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.2)":"rgba(209,73,42,0.18)",res.avgdev);
 rendercadence(profile.intervals,lastactual,tol);
 }else if(profile){
 rendercadence(profile.intervals,getintervals(verifytimes),tol);
 }
 }
 window.addEventListener("resize",resizecanvas);
-verdictcard.addEventListener("mousemove",(e)=>{
-const rect=verdictcard.getBoundingClientRect();
-verdictcard.style.setProperty("--mx",(e.clientX-rect.left)+"px");
-verdictcard.style.setProperty("--my",(e.clientY-rect.top)+"px");
+window.addEventListener("pointermove",(e)=>{
+rootel.style.setProperty("--fx",e.clientX+"px");
+rootel.style.setProperty("--fy",e.clientY+"px");
+targetx=e.clientX+16;
+targety=e.clientY+18;
+if(!followloopon){
+followloopon=true;
+requestAnimationFrame(updatefollow);
+}
+});
+window.addEventListener("pointerdown",(e)=>{
+spawnripple(e.clientX,e.clientY,document.body.classList.contains("flashlight")?"#e09f3e":"#191613");
+});
+tiltcards.forEach((card)=>{
+card.addEventListener("mousemove",(e)=>{
+const rect=card.getBoundingClientRect();
+const px=(e.clientX-rect.left)/rect.width-0.5;
+const py=(e.clientY-rect.top)/rect.height-0.5;
+card.style.transform="perspective(900px) rotateX("+(-py*5).toFixed(2)+"deg) rotateY("+(px*5).toFixed(2)+"deg)";
+});
+card.addEventListener("mouseleave",()=>{
+card.style.transform="perspective(900px) rotateX(0deg) rotateY(0deg)";
+});
+});
+flashtoggle.addEventListener("click",()=>{
+const on=document.body.classList.toggle("flashlight");
+flashtoggle.setAttribute("aria-pressed",String(on));
 });
 tabenroll.addEventListener("click",()=>switchmode("enroll"));
 tabunlock.addEventListener("click",()=>switchmode("unlock"));
@@ -356,7 +399,7 @@ enrollinput.value="";
 updatetelemetry(enrolltimes,enrollkeys,enrolldelta);
 updatepips();
 updateprofileui();
-setverdict(null,"Standby","var(--ink)","rgba(25,22,19,0.06)",null);
+setverdict(null,"Standby","var(--ink)","rgba(25,22,19,0.14)",null);
 setstatus(enrollmsg,"Stored profile wiped. Ready to enroll.","");
 });
 btnclearhistory.addEventListener("click",()=>{
@@ -409,7 +452,7 @@ enrollsamples=[];
 enrollphrase="";
 updatepips();
 updateprofileui();
-setverdict(100,"Enrolled","var(--sage)","rgba(31,111,80,0.12)",0);
+setverdict(100,"Enrolled","var(--sage)","rgba(31,111,80,0.2)",0);
 setstatus(enrollmsg,"Profile enrolled & saved! Switching to Unlock mode.","success");
 switchmode("unlock");
 });
@@ -426,7 +469,7 @@ const modebadge=normalizedmode?"Norm":"Strict";
 if(val!==profile.phrase){
 lastactual=null;
 lasttextmatch=false;
-setverdict(0,"Access Denied","var(--vermilion)","rgba(209,73,42,0.11)",null);
+setverdict(0,"Access Denied","var(--vermilion)","rgba(209,73,42,0.18)",null);
 setstatus(verifymsg,"Passphrase text mismatch.","error");
 history.unshift({time:nowstr,mode:modebadge,score:0,granted:false});
 history=history.slice(0,5);
@@ -442,7 +485,7 @@ const res=scoreattempt(profile.intervals,actual,tol,normalizedmode);
 const granted=res.score>=50;
 lastactual=actual;
 lasttextmatch=true;
-setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.12)":"rgba(209,73,42,0.11)",res.avgdev);
+setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.2)":"rgba(209,73,42,0.18)",res.avgdev);
 setstatus(verifymsg,granted?"Cadence verified ("+res.score+"% match).":"Rhythm mismatch ("+res.score+"% < 50% threshold).",granted?"success":"error");
 rendercadence(profile.intervals,actual,tol);
 history.unshift({time:nowstr,mode:modebadge,score:res.score,granted});

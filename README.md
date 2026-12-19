@@ -30,7 +30,7 @@ Pure Vanilla HTML5, CSS3, and ES6+ JavaScript biometric-style keystroke dynamics
    ```js
    deltas[i - 1] = timestamps[i] - timestamps[i - 1]
    ```
-2. In `scoreattempt(expected, actual, tolerance, normalized)` (`script.js` lines 120–148):
+2. In `scoreattempt(expected, actual, tolerance, normalized)` (`script.js` lines 138–166):
    - **Strict MS Mode:** For each interval `i`, `msdiff = Math.abs(actual[i] - expected[i])`, and:
      ```js
      pairscore = Math.max(0, 100 * (1 - msdiff / (tolerance * 2)))
@@ -48,7 +48,7 @@ Pure Vanilla HTML5, CSS3, and ES6+ JavaScript biometric-style keystroke dynamics
 ### Question 01
 > *If I type 5 letters, hit Backspace twice, and then hold Shift for a capital letter, how does your keydown handler keep the timestamps synced with the actual text? Show me where you handle that in your code.*
 
-In `handlekeydown` (`script.js` lines 158–172) and `synconinput` (`script.js` lines 173–185):
+In `handlekeydown` (`script.js` lines 177–191) and `synconinput` (`script.js` lines 192–204):
 
 1. **5 letters:** Each printable key has `e.key.length === 1` (and no `Ctrl`/`Meta`/`Alt` held), so `timestamps.push(performance.now())` records 5 timestamps matching the 5 characters.
 2. **Backspace twice:** `if (e.key === "Backspace")` pops one entry from `timestamps` per press (leaving 3 timestamps for 3 characters). Additionally, `synconinput` runs on the `input` event (`while (timestamps.length > inputel.value.length) { timestamps.pop(); }`), so even multi-character selection deletes stay 1:1 synced.
@@ -68,14 +68,14 @@ if(e.ctrlKey||e.metaKey||e.altKey)return;
 if(e.key.length!==1)return;
 timestamps.push(performance.now());
 updatetelemetry(timestamps,keysel,deltael);
-spawnkeyripple(inputel,"#d1492a");
+spawnkeyripple(inputel,document.body.classList.contains("flashlight")?"#e09f3e":"#d1492a");
 }
 ```
 
 ### Question 02
 > *Open your scoring function. If the saved gap between two keys is 200ms and I type it in 300ms, what exact score does your code give me, and what changes when I drag the tolerance slider?*
 
-In `scoreattempt` (`script.js` lines 120–148), in default **Strict MS Mode** with `expected = [200]` and `actual = [300]`:
+In `scoreattempt` (`script.js` lines 138–166), in default **Strict MS Mode** with `expected = [200]` and `actual = [300]`:
 
 - `msdiff = Math.abs(300 - 200) = 100`
 - `pairscore = Math.max(0, 100 * (1 - msdiff / (tolerance * 2)))`
@@ -83,7 +83,7 @@ In `scoreattempt` (`script.js` lines 120–148), in default **Strict MS Mode** w
 At the default slider value **`tolerance = 100` ms**:
 - `100 * (1 - 100 / (100 * 2)) = 100 * (1 - 0.5) = 50%` → **ACCESS GRANTED** (`score >= 50`).
 
-When you drag the **tolerance slider** (`toleranceslider`, `25ms`–`250ms`), `updatesliderui()` (`script.js` lines 292–305) immediately re-runs `scoreattempt` with the new `tolerance`:
+When you drag the **tolerance slider** (`toleranceslider`, `25ms`–`250ms`), `updatesliderui()` (`script.js` lines 312–325) immediately re-runs `scoreattempt` with the new `tolerance`:
 - **Dragging lower (stricter), e.g., `tolerance = 50ms`:** `100 * (1 - 100 / 100) = 0%` → **ACCESS DENIED** (and the cadence bar turns red).
 - **Dragging higher (more forgiving), e.g., `tolerance = 200ms`:** `100 * (1 - 100 / 400) = 75%` → **ACCESS GRANTED** (and the cadence bar turns green).
 

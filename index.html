@@ -8,6 +8,8 @@
 </head>
 <body>
 <canvas id="ripplecanvas" aria-hidden="true"></canvas>
+<div class="flashlightmask" id="flashlightmask" aria-hidden="true"></div>
+<div class="followtext" id="followtext" aria-hidden="true">CADENCE // STANDBY</div>
 <header class="floatingbar">
 <nav class="liquidglass" aria-label="Mode and Rhythm Controls">
 <div class="brandmark">
@@ -18,14 +20,17 @@
 <button type="button" class="segbtn active" id="tabenroll" role="tab" aria-selected="true">Enroll</button>
 <button type="button" class="segbtn" id="tabunlock" role="tab" aria-selected="false">Unlock</button>
 </div>
+<div class="pilltools">
 <button type="button" class="modechip" id="modetoggle" aria-pressed="false" title="Toggle between Strict Millisecond Mode and Normalized Rhythm Mode">Strict ms</button>
+<button type="button" class="modechip" id="flashtoggle" aria-pressed="false" title="Toggle Flashlight Mode">Flashlight</button>
+</div>
 </nav>
 </header>
 <main class="editorial">
 <section class="masthead">
-<div class="issue">EDITION NO. 01 · PERFORMANCE.NOW()</div>
+<div class="issue">EDITION NO. 01 · PERFORMANCE.NOW() · BIOMETRIC RHYTHM</div>
 <h1 class="headline">Prove it by <em>how</em> you type.</h1>
-<p class="lede">A biometric keystroke-dynamics vault. Your passphrase is only half the key — your inter-keystroke rhythm is the rest.</p>
+<p class="lede">A keystroke-dynamics vault. Your passphrase is only half the key — your inter-keystroke rhythm is the rest.</p>
 </section>
 <div class="spread">
 <section class="column inputcol" aria-label="Authentication Controls">
@@ -103,8 +108,12 @@
 </section>
 </section>
 <section class="column telemetrycol" aria-label="Cadence Telemetry">
-<section class="block verdictblock" id="verdictcard">
-<div class="pourfill" id="meterfill" aria-hidden="true"></div>
+<section class="block verdictblock tiltcard" id="verdictcard">
+<div class="pourfill" id="meterfill" aria-hidden="true">
+<svg class="pourwave" viewBox="0 0 1200 60" preserveAspectRatio="none">
+<path d="M0,30 C200,60 400,0 600,30 C800,60 1000,0 1200,30 L1200,60 L0,60 Z"></path>
+</svg>
+</div>
 <div class="verdictinner">
 <div class="blockhead">
 <span class="indexnum">04</span>
@@ -117,7 +126,7 @@
 </output>
 </div>
 </section>
-<section class="block cadenceblock">
+<section class="block cadenceblock tiltcard">
 <div class="blockhead">
 <span class="indexnum">05</span>
 <h2>Live Visual Cadence</h2>
