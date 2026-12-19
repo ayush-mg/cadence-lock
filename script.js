@@ -3,6 +3,9 @@ document.addEventListener("DOMContentLoaded",()=>{
 const profilekey="cadencelockprofile";
 const historykey="cadencelockhistory";
 const rootel=document.documentElement;
+const ripplecanvas=document.getElementById("ripplecanvas");
+const rctx=ripplecanvas.getContext("2d");
+const verdictcard=document.getElementById("verdictcard");
 const tabenroll=document.getElementById("tabenroll");
 const tabunlock=document.getElementById("tabunlock");
 const modetoggle=document.getElementById("modetoggle");
@@ -44,8 +47,50 @@ let enrollphrase="";
 let normalizedmode=false;
 let lastactual=null;
 let lasttextmatch=false;
+let ripples=[];
+let animrunning=false;
 let profile=loadjson(profilekey,null);
 let history=loadjson(historykey,[]);
+function resizecanvas(){
+ripplecanvas.width=window.innerWidth;
+ripplecanvas.height=window.innerHeight;
+}
+function spawnripple(x,y,color){
+ripples.push({x,y,r:6,maxr:95,alpha:0.28,color});
+if(!animrunning){
+animrunning=true;
+requestAnimationFrame(drawripples);
+}
+}
+function spawnkeyripple(inputel,color){
+const rect=inputel.getBoundingClientRect();
+const offset=(Math.random()-0.5)*Math.min(180,rect.width*0.6);
+spawnripple(rect.left+rect.width*0.5+offset,rect.top+rect.height*0.5,color);
+}
+function drawripples(){
+rctx.clearRect(0,0,ripplecanvas.width,ripplecanvas.height);
+for(let i=ripples.length-1;i>=0;i--){
+const rp=ripples[i];
+rp.r+=2.2;
+rp.alpha*=0.955;
+if(rp.alpha<0.01||rp.r>rp.maxr){
+ripples.splice(i,1);
+continue;
+}
+rctx.beginPath();
+rctx.arc(rp.x,rp.y,rp.r,0,Math.PI*2);
+rctx.strokeStyle=rp.color;
+rctx.globalAlpha=rp.alpha;
+rctx.lineWidth=1.2;
+rctx.stroke();
+}
+rctx.globalAlpha=1;
+if(ripples.length>0){
+requestAnimationFrame(drawripples);
+}else{
+animrunning=false;
+}
+}
 function loadjson(key,fallback){
 try{
 const raw=localStorage.getItem(key);
@@ -102,12 +147,12 @@ pairscores
 };
 }
 function updatetelemetry(timestamps,keysel,deltael){
-keysel.textContent="KEYS: "+timestamps.length;
+keysel.textContent=timestamps.length+" keys";
 if(timestamps.length>=2){
 const delta=Math.round(timestamps[timestamps.length-1]-timestamps[timestamps.length-2]);
-deltael.textContent="LAST Δ: "+delta+" ms";
+deltael.textContent="Δ "+delta+" ms";
 }else{
-deltael.textContent="LAST Δ: -- ms";
+deltael.textContent="Δ -- ms";
 }
 }
 function handlekeydown(e,timestamps,inputel,keysel,deltael){
@@ -123,6 +168,7 @@ if(e.ctrlKey||e.metaKey||e.altKey)return;
 if(e.key.length!==1)return;
 timestamps.push(performance.now());
 updatetelemetry(timestamps,keysel,deltael);
+spawnkeyripple(inputel,"#d1492a");
 }
 function synconinput(e,timestamps,inputel,keysel,deltael,alertel){
 if(e.inputType&&(e.inputType.indexOf("Paste")!==-1||e.inputType.indexOf("Drop")!==-1)){
@@ -152,16 +198,17 @@ function setstatus(el,text,type){
 el.textContent=text;
 el.className="statusmsg"+(type?" "+type:"");
 }
-function setverdict(score,label,color,avgdev){
+function setverdict(score,label,color,pourbg,avgdev){
 rootel.style.setProperty("--statecolor",color);
+rootel.style.setProperty("--pourbg",pourbg);
 scorenum.textContent=score===null?"--%":score+"%";
 verdictbadge.textContent=label;
-meterfill.style.width=(score===null?0:score)+"%";
-avgdevchip.textContent="AVG Δ: "+(avgdev===null?"--":avgdev)+" ms";
+meterfill.style.height=(score===null?0:score)+"%";
+avgdevchip.textContent="Avg Δ "+(avgdev===null?"--":avgdev)+" ms";
 }
 function rendercadence(expected,actual,tolerance){
 if(!expected||!expected.length||!profile){
-cadencechart.innerHTML='<p class="emptychart">Enroll a passphrase to visualize inter-keystroke intervals.</p>';
+cadencechart.innerHTML='<p class="emptychart">Enroll a passphrase to inspect inter-keystroke intervals.</p>';
 return;
 }
 const maxms=Math.max(400,...expected,...(actual||[]));
@@ -202,7 +249,7 @@ return;
 }
 historylist.innerHTML=history.map((item)=>{
 const cls=item.granted?"pass":"fail";
-const state=item.granted?"UNLOCKED":"DENIED";
+const state=item.granted?"Unlocked":"Denied";
 return '<li class="historyitem">'
 +'<span>'+item.time+' · '+item.mode+'</span>'
 +'<span class="'+cls+'">'+item.score+'% '+state+'</span>'
@@ -211,14 +258,14 @@ return '<li class="historyitem">'
 }
 function updateprofileui(){
 if(profile){
-profilebadge.textContent="ARMED ("+profile.phrase.length+" CHARS)";
+profilebadge.textContent="Armed ("+profile.phrase.length+" chars)";
 profilebadge.className="profilebadge ready";
-verifyhint.textContent="EXPECTED: "+profile.phrase.length+" CHARS";
+verifyhint.textContent="Expected: "+profile.phrase.length+" chars";
 rendercadence(profile.intervals,null,Number(toleranceslider.value));
 }else{
-profilebadge.textContent="NO PROFILE";
+profilebadge.textContent="No profile";
 profilebadge.className="profilebadge";
-verifyhint.textContent="ENROLL FIRST";
+verifyhint.textContent="Enroll first";
 rendercadence(null,null,Number(toleranceslider.value));
 }
 }
@@ -226,7 +273,7 @@ function updatepips(){
 enrollpips.forEach((pip,idx)=>{
 pip.classList.toggle("filled",idx<enrollsamples.length);
 });
-enrollrep.textContent="REP "+Math.min(3,enrollsamples.length+1)+" / 3";
+enrollrep.textContent="Rep "+Math.min(3,enrollsamples.length+1)+" / 3";
 }
 function switchmode(mode){
 const isenroll=mode==="enroll";
@@ -245,24 +292,30 @@ verifyinput.focus();
 function updatesliderui(){
 const tol=Number(toleranceslider.value);
 toleranceval.textContent="±"+tol+" ms";
-if(tol<=60)strictnesslabel.textContent="ULTRA STRICT";
-else if(tol<=130)strictnesslabel.textContent="BALANCED";
-else strictnesslabel.textContent="FORGIVING";
+if(tol<=60)strictnesslabel.textContent="Ultra Strict";
+else if(tol<=130)strictnesslabel.textContent="Balanced";
+else strictnesslabel.textContent="Forgiving";
 if(profile&&lastactual&&lasttextmatch){
 const res=scoreattempt(profile.intervals,lastactual,tol,normalizedmode);
 const granted=res.score>=50;
-setverdict(res.score,granted?"ACCESS GRANTED":"ACCESS DENIED",granted?"var(--green)":"var(--red)",res.avgdev);
+setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.12)":"rgba(209,73,42,0.11)",res.avgdev);
 rendercadence(profile.intervals,lastactual,tol);
 }else if(profile){
 rendercadence(profile.intervals,getintervals(verifytimes),tol);
 }
 }
+window.addEventListener("resize",resizecanvas);
+verdictcard.addEventListener("mousemove",(e)=>{
+const rect=verdictcard.getBoundingClientRect();
+verdictcard.style.setProperty("--mx",(e.clientX-rect.left)+"px");
+verdictcard.style.setProperty("--my",(e.clientY-rect.top)+"px");
+});
 tabenroll.addEventListener("click",()=>switchmode("enroll"));
 tabunlock.addEventListener("click",()=>switchmode("unlock"));
 modetoggle.addEventListener("click",()=>{
 normalizedmode=!normalizedmode;
 modetoggle.setAttribute("aria-pressed",String(normalizedmode));
-modetoggle.textContent=normalizedmode?"MODE: NORMALIZED":"MODE: STRICT MS";
+modetoggle.textContent=normalizedmode?"Normalized":"Strict ms";
 updatesliderui();
 });
 enrollinput.addEventListener("keydown",(e)=>handlekeydown(e,enrolltimes,enrollinput,enrollkeys,enrolldelta));
@@ -303,7 +356,7 @@ enrollinput.value="";
 updatetelemetry(enrolltimes,enrollkeys,enrolldelta);
 updatepips();
 updateprofileui();
-setverdict(null,"STANDBY","var(--cyan)",null);
+setverdict(null,"Standby","var(--ink)","rgba(25,22,19,0.06)",null);
 setstatus(enrollmsg,"Stored profile wiped. Ready to enroll.","");
 });
 btnclearhistory.addEventListener("click",()=>{
@@ -356,7 +409,7 @@ enrollsamples=[];
 enrollphrase="";
 updatepips();
 updateprofileui();
-setverdict(100,"ENROLLED","var(--green)",0);
+setverdict(100,"Enrolled","var(--sage)","rgba(31,111,80,0.12)",0);
 setstatus(enrollmsg,"Profile enrolled & saved! Switching to Unlock mode.","success");
 switchmode("unlock");
 });
@@ -369,11 +422,11 @@ return;
 const val=verifyinput.value;
 const tol=Number(toleranceslider.value);
 const nowstr=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-const modebadge=normalizedmode?"NORM":"STRICT";
+const modebadge=normalizedmode?"Norm":"Strict";
 if(val!==profile.phrase){
 lastactual=null;
 lasttextmatch=false;
-setverdict(0,"ACCESS DENIED","var(--red)",null);
+setverdict(0,"Access Denied","var(--vermilion)","rgba(209,73,42,0.11)",null);
 setstatus(verifymsg,"Passphrase text mismatch.","error");
 history.unshift({time:nowstr,mode:modebadge,score:0,granted:false});
 history=history.slice(0,5);
@@ -389,7 +442,7 @@ const res=scoreattempt(profile.intervals,actual,tol,normalizedmode);
 const granted=res.score>=50;
 lastactual=actual;
 lasttextmatch=true;
-setverdict(res.score,granted?"ACCESS GRANTED":"ACCESS DENIED",granted?"var(--green)":"var(--red)",res.avgdev);
+setverdict(res.score,granted?"Access Granted":"Access Denied",granted?"var(--sage)":"var(--vermilion)",granted?"rgba(31,111,80,0.12)":"rgba(209,73,42,0.11)",res.avgdev);
 setstatus(verifymsg,granted?"Cadence verified ("+res.score+"% match).":"Rhythm mismatch ("+res.score+"% < 50% threshold).",granted?"success":"error");
 rendercadence(profile.intervals,actual,tol);
 history.unshift({time:nowstr,mode:modebadge,score:res.score,granted});
@@ -400,6 +453,7 @@ verifyinput.value="";
 verifytimes.length=0;
 updatetelemetry(verifytimes,verifykeys,verifydelta);
 });
+resizecanvas();
 updatepips();
 updateprofileui();
 renderhistory();

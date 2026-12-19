@@ -3,124 +3,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CADENCELOCK // Keystroke Rhythm Authenticator</title>
+<title>CadenceLock — Keystroke Rhythm Authenticator</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="scanlines" aria-hidden="true"></div>
-<main class="chassis">
-<header class="topbar">
-<div class="brand">
-<span class="led" id="statusled"></span>
-<div>
-<h1>CADENCELOCK <span class="tag">LITE</span></h1>
-<p class="subtitle">BIOMETRIC KEYSTROKE RHYTHM AUTHENTICATOR</p>
+<canvas id="ripplecanvas" aria-hidden="true"></canvas>
+<header class="floatingbar">
+<nav class="liquidglass" aria-label="Mode and Rhythm Controls">
+<div class="brandmark">
+<span class="sealdot" id="statusled"></span>
+<span class="brandname">CadenceLock</span>
 </div>
-</div>
-<div class="controlsbar">
 <div class="segmented" role="tablist" aria-label="Operating Mode">
-<button type="button" class="segbtn active" id="tabenroll" role="tab" aria-selected="true">ENROLL</button>
-<button type="button" class="segbtn" id="tabunlock" role="tab" aria-selected="false">UNLOCK</button>
+<button type="button" class="segbtn active" id="tabenroll" role="tab" aria-selected="true">Enroll</button>
+<button type="button" class="segbtn" id="tabunlock" role="tab" aria-selected="false">Unlock</button>
 </div>
-<button type="button" class="modechip" id="modetoggle" aria-pressed="false" title="Toggle between Strict Millisecond Mode and Normalized Rhythm Mode">MODE: STRICT MS</button>
-</div>
+<button type="button" class="modechip" id="modetoggle" aria-pressed="false" title="Toggle between Strict Millisecond Mode and Normalized Rhythm Mode">Strict ms</button>
+</nav>
 </header>
-<div class="grid">
-<section class="panel inputpanel" aria-label="Authentication Controls">
-<section class="card" id="enrollsection">
-<div class="cardhead">
-<h2>01 // ENROLL PROFILE</h2>
+<main class="editorial">
+<section class="masthead">
+<div class="issue">EDITION NO. 01 · PERFORMANCE.NOW()</div>
+<h1 class="headline">Prove it by <em>how</em> you type.</h1>
+<p class="lede">A biometric keystroke-dynamics vault. Your passphrase is only half the key — your inter-keystroke rhythm is the rest.</p>
+</section>
+<div class="spread">
+<section class="column inputcol" aria-label="Authentication Controls">
+<section class="block" id="enrollsection">
+<div class="blockhead">
+<span class="indexnum">01</span>
+<h2>Enroll Rhythm Profile</h2>
 <div class="pips" id="enrollpips" aria-label="Enrollment progress">
 <span class="pip"></span>
 <span class="pip"></span>
 <span class="pip"></span>
 </div>
 </div>
-<p class="hint">Type your passphrase <strong>3 consecutive times</strong> with your natural rhythm. Copy-paste is blocked.</p>
+<p class="hint">Type your chosen passphrase <strong>3 consecutive times</strong> at your natural pace. Paste is disabled.</p>
 <form id="enrollform" autocomplete="off">
-<label class="fieldlabel" for="enrollinput">PASSPHRASE (MIN 4 CHARS) <span id="enrollrep">REP 1 / 3</span></label>
+<label class="fieldlabel" for="enrollinput">
+<span>Passphrase (min 4 chars)</span>
+<span id="enrollrep">Rep 1 / 3</span>
+</label>
 <div class="inputwrap">
-<input type="text" id="enrollinput" placeholder="e.g. script wars 2026" autocomplete="off" spellcheck="false" required>
-<button type="button" class="iconbtn" id="btnclearenroll" aria-label="Clear enrollment input">CLR</button>
+<input type="text" id="enrollinput" placeholder="script wars 2026" autocomplete="off" spellcheck="false" required>
+<button type="button" class="clearbtn" id="btnclearenroll" aria-label="Clear enrollment input">Clear</button>
 </div>
 <div class="telemetryrow">
-<span class="chip" id="enrollkeys">KEYS: 0</span>
-<span class="chip" id="enrolldelta">LAST Δ: -- ms</span>
-<span class="chip alertchip" id="enrollalert" hidden>PASTE BLOCKED</span>
+<span class="telem" id="enrollkeys">0 keys</span>
+<span class="telem" id="enrolldelta">Δ -- ms</span>
+<span class="telem alertchip" id="enrollalert" hidden>Paste blocked</span>
 </div>
 <div class="actions">
-<button type="submit" class="primarybtn" id="btnsaverep">CAPTURE REP</button>
-<button type="button" class="ghostbtn" id="btnwipe">WIPE PROFILE</button>
+<button type="submit" class="inkbtn" id="btnsaverep">Capture Repetition</button>
+<button type="button" class="outlinebtn" id="btnwipe">Wipe Profile</button>
 </div>
 </form>
 <p class="statusmsg" id="enrollmsg" role="status" aria-live="polite"></p>
 </section>
-<section class="card hidden" id="unlocksection">
-<div class="cardhead">
-<h2>02 // VERIFY CADENCE</h2>
-<span class="profilebadge" id="profilebadge">NO PROFILE</span>
+<section class="block hidden" id="unlocksection">
+<div class="blockhead">
+<span class="indexnum">02</span>
+<h2>Verify Cadence</h2>
+<span class="profilebadge" id="profilebadge">No profile</span>
 </div>
-<p class="hint">Type your enrolled passphrase at your signature cadence to unlock.</p>
+<p class="hint">Type your enrolled passphrase naturally. Every keystroke is measured in sub-millisecond intervals.</p>
 <form id="unlockform" autocomplete="off">
-<label class="fieldlabel" for="verifyinput">LIVE ATTEMPT <span id="verifyhint">READY</span></label>
+<label class="fieldlabel" for="verifyinput">
+<span>Live Attempt</span>
+<span id="verifyhint">Ready</span>
+</label>
 <div class="inputwrap">
 <input type="text" id="verifyinput" placeholder="Type enrolled passphrase..." autocomplete="off" spellcheck="false" required>
-<button type="button" class="iconbtn" id="btnclearverify" aria-label="Clear verification input">CLR</button>
+<button type="button" class="clearbtn" id="btnclearverify" aria-label="Clear verification input">Clear</button>
 </div>
 <div class="telemetryrow">
-<span class="chip" id="verifykeys">KEYS: 0</span>
-<span class="chip" id="verifydelta">LAST Δ: -- ms</span>
-<span class="chip alertchip" id="verifyalert" hidden>PASTE BLOCKED</span>
+<span class="telem" id="verifykeys">0 keys</span>
+<span class="telem" id="verifydelta">Δ -- ms</span>
+<span class="telem alertchip" id="verifyalert" hidden>Paste blocked</span>
 </div>
 <div class="actions">
-<button type="submit" class="primarybtn" id="btnverify">AUTHENTICATE</button>
+<button type="submit" class="inkbtn" id="btnverify">Authenticate</button>
 </div>
 </form>
 <p class="statusmsg" id="verifymsg" role="status" aria-live="polite"></p>
 </section>
-<section class="card tolerancecard">
-<div class="cardhead">
-<h2>03 // TOLERANCE THRESHOLD</h2>
+<section class="block toleranceblock">
+<div class="blockhead">
+<span class="indexnum">03</span>
+<h2>Tolerance Threshold</h2>
 <output class="toleranceval" id="toleranceval" for="toleranceslider">±100 ms</output>
 </div>
 <input type="range" id="toleranceslider" min="25" max="250" step="5" value="100" aria-label="Timing tolerance in milliseconds">
 <div class="sliderlabels">
-<span>STRICT (25ms)</span>
-<span id="strictnesslabel">BALANCED</span>
-<span>FORGIVING (250ms)</span>
+<span>25ms Strict</span>
+<span id="strictnesslabel">Balanced</span>
+<span>250ms Forgiving</span>
 </div>
 </section>
 </section>
-<section class="panel telemetrypanel" aria-label="Cadence Telemetry">
-<section class="card verdictcard" id="verdictcard">
-<div class="cardhead">
-<h2>BIOMETRIC VERDICT</h2>
-<span class="chip" id="avgdevchip">AVG Δ: -- ms</span>
+<section class="column telemetrycol" aria-label="Cadence Telemetry">
+<section class="block verdictblock" id="verdictcard">
+<div class="pourfill" id="meterfill" aria-hidden="true"></div>
+<div class="verdictinner">
+<div class="blockhead">
+<span class="indexnum">04</span>
+<h2>Biometric Verdict</h2>
+<span class="telem" id="avgdevchip">Avg Δ -- ms</span>
 </div>
 <output class="verdictoutput" id="verdictoutput" for="verifyinput toleranceslider">
 <span class="scorenum" id="scorenum">--%</span>
-<span class="verdictbadge" id="verdictbadge">STANDBY</span>
+<span class="verdictbadge" id="verdictbadge">Standby</span>
 </output>
-<div class="metertrack" aria-hidden="true">
-<div class="meterfill" id="meterfill"></div>
 </div>
 </section>
-<section class="card cadencecard">
-<div class="cardhead">
-<h2>LIVE VISUAL CADENCE BAR</h2>
+<section class="block cadenceblock">
+<div class="blockhead">
+<span class="indexnum">05</span>
+<h2>Live Visual Cadence</h2>
 <div class="legend">
-<span class="legitem"><i class="dot expected"></i>EXPECTED</span>
-<span class="legitem"><i class="dot actual"></i>ACTUAL</span>
+<span class="legitem"><i class="dot expected"></i>Expected</span>
+<span class="legitem"><i class="dot actual"></i>Actual</span>
 </div>
 </div>
 <div class="cadencechart" id="cadencechart" aria-live="polite">
-<p class="emptychart">Enroll a passphrase to visualize inter-keystroke intervals.</p>
+<p class="emptychart">Enroll a passphrase to inspect inter-keystroke intervals.</p>
 </div>
 </section>
-<section class="card historycard">
-<div class="cardhead">
-<h2>ATTEMPT HISTORY (LAST 5)</h2>
-<button type="button" class="ghostbtn smallbtn" id="btnclearhistory">CLEAR</button>
+<section class="block historyblock">
+<div class="blockhead">
+<span class="indexnum">06</span>
+<h2>Attempt Ledger</h2>
+<button type="button" class="outlinebtn smallbtn" id="btnclearhistory">Clear</button>
 </div>
 <ul class="historylist" id="historylist">
 <li class="emptyhistory">No unlock attempts recorded yet.</li>
